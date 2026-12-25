@@ -1,0 +1,42 @@
+name: Publish site files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and unpack the site archive
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 3 \
+            "https://tmpfiles.org/dl/1798187200.948af70187c9622f/wCAgPoGxQZvq/sakinah-release.zip" \
+            -o /tmp/sakinah-release.zip
+          echo "bec0f01af1efc6a02ab1f90c03f108667917e7db45e9e28ef8f11eef9f548698  /tmp/sakinah-release.zip" | sha256sum -c -
+          unzip -q -o /tmp/sakinah-release.zip -d .
+          test -f public/index.html
+          test -f docs/screenshots/banner.jpg
+          test -f public/assets/fonts/newsreader-normal-latin.woff2
+          ls -la public/assets/images docs/screenshots | head -30
+
+      - name: Commit the site
+        run: |
+          set -euo pipefail
+          git config user.name "Sakinah"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "Publish the Sakinah site, waitlist, fonts, and screenshots"
+          git push origin HEAD:main
