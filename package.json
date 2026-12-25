@@ -1,0 +1,20 @@
+{
+  "name": "sakinah",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sakinah - a quiet room for your Quran. A landing site and waitlist for private, bookable Quran reading rooms in Singapore.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npm run db:migrate:local && wrangler dev --ip 0.0.0.0 --port 3000",
+    "db:migrate:local": "wrangler d1 migrations apply sakinah-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply sakinah-db --remote",
+    "db:export:waitlist": "wrangler d1 execute sakinah-db --remote --json --command \"SELECT created_at, name, email, area, location, day, start_time, duration_minutes, quoted_price_sgd, price_range, price_other_sgd FROM waitlist ORDER BY created_at DESC\"",
+    "db:export:partners": "wrangler d1 execute sakinah-db --remote --json --command \"SELECT created_at, name, email, role, area, space_details FROM partners ORDER BY created_at DESC\"",
+    "deploy": "wrangler deploy",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "wrangler": "4.177.0"
+  }
+}
